@@ -16,6 +16,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "Format.h"
 
 #include "../Preferences.h"
+#include "../Translations.h"
 
 #include <algorithm>
 #include <array>
@@ -413,10 +414,8 @@ string Format::AbbreviatedNumber(double value, optional<int> decimalPlaces, bool
 // then attach the ' credit' or ' credits' suffix to it.
 string Format::CreditString(int64_t value, bool abbreviated)
 {
-	if(value == 1)
-		return "1 credit";
-
-	return (abbreviated ? AbbreviatedNumber(value) : Number(value)) + " credits";
+	return Replace(Translations::GetPlural("<amount> credit", "<amount> credits", value),
+		{{"<amount>", abbreviated ? AbbreviatedNumber(value) : Number(value)}});
 }
 
 
@@ -425,9 +424,8 @@ string Format::CreditString(int64_t value, bool abbreviated)
 // then attach the ' ton' or ' tons' suffix to it.
 string Format::MassString(double amount)
 {
-	if(amount == 1)
-		return "1 ton";
-	return Format::Number(amount) + " tons";
+	return Replace(Translations::GetPlural("<amount> ton", "<amount> tons", amount == 1 ? 1 : 2),
+		{{"<amount>", Number(amount)}});
 }
 
 
@@ -435,7 +433,8 @@ string Format::MassString(double amount)
 // Creates a string similar to '<amount> tons of <cargo>'.
 string Format::CargoString(double amount, const string &cargo)
 {
-	return MassString(amount) + " of " + cargo;
+	return Translations::Format("<mass> of <cargo>", {{"<mass>", MassString(amount)},
+		{"<cargo>", Translations::Get(cargo)}});
 }
 
 
@@ -443,10 +442,8 @@ string Format::CargoString(double amount, const string &cargo)
 // Converts the integer to string, and adds the noun, pluralized if needed.
 string Format::SimplePluralization(int amount, const string &noun)
 {
-	string result = to_string(amount) + ' ' + noun;
-	if(amount != 1 && amount != -1)
-		result += 's';
-	return result;
+	return Replace(Translations::GetPlural("<amount> " + noun, "<amount> " + noun + 's',
+		abs(static_cast<long long>(amount))), {{"<amount>", to_string(amount)}});
 }
 
 

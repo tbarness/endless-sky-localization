@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "GameData.h"
+#include "Translations.h"
 
 #include "audio/Audio.h"
 #include "shader/BatchShader.h"
@@ -885,7 +886,7 @@ string GameData::HelpMessage(const string &name)
 {
 	static const string EMPTY;
 	auto it = objects.helpMessages.find(name);
-	return Command::ReplaceNamesWithKeys(it == objects.helpMessages.end() ? EMPTY : it->second);
+	return Command::ReplaceNamesWithKeys(Translations::Get(it == objects.helpMessages.end() ? EMPTY : it->second));
 }
 
 

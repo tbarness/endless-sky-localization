@@ -19,6 +19,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "DataWriter.h"
 #include "text/Format.h"
 #include "GameData.h"
+#include "Translations.h"
 
 using namespace std;
 
@@ -116,7 +117,7 @@ DialogSettings DialogSettings::Instantiate(const map<string, string> &subs) cons
 {
 	string resultText;
 	if(!text.empty())
-		resultText = Format::Replace(Phrase::ExpandPhrases(text), subs);
+		resultText = Format::Replace(Phrase::ExpandPhrases(Translations::Get(text)), subs);
 	else
 		for(const DialogLine &line : lines)
 		{
@@ -132,7 +133,7 @@ DialogSettings DialogSettings::Instantiate(const map<string, string> &subs) cons
 				content = line.phrase->Get();
 
 			// Expand any ${phrases} and <substitutions>.
-			content = Format::Replace(Phrase::ExpandPhrases(content), subs);
+			content = Format::Replace(Phrase::ExpandPhrases(Translations::Get(content)), subs);
 
 			// Concatenated lines should start with a tab and be preceded by end-of-line.
 			if(!resultText.empty())

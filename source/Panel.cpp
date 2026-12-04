@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "Panel.h"
+#include "Translations.h"
 
 #include "Color.h"
 #include "Command.h"
@@ -541,7 +542,8 @@ bool Panel::DoHelp(const string &name, bool force) const
 		return false;
 
 	Preferences::Set(preference);
-	ui->Push(DialogPanel::Info(Format::Capitalize(name) + ":\n\n" + message));
+	ui->Push(DialogPanel::Info(Translations::Format("<heading>:",
+		{{"<heading>", Translations::Get(Format::Capitalize(name))}}) + "\n\n" + message));
 
 	return true;
 }

@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "PlayerInfoPanel.h"
+#include "Translations.h"
 
 #include "text/Alignment.h"
 #include "audio/Audio.h"
@@ -685,9 +686,11 @@ void PlayerInfoPanel::DrawPlayer(const Rectangle &bounds)
 
 			// Format the attraction and deterrence levels with tens places, so it
 			// is clear which is higher even if they round to the same level.
-			table.DrawTruncatedPair("cargo: " + attractionRating, dim,
+			table.DrawTruncatedPair(Translations::Format("cargo: <rating>",
+				{{"<rating>", Translations::Get(attractionRating)}}), dim,
 				"(+" + Format::Number(attractionLevel, 1, false) + ")", dim, Truncate::MIDDLE, false);
-			table.DrawTruncatedPair("fleet: " + deterrenceRating, dim,
+			table.DrawTruncatedPair(Translations::Format("fleet: <rating>",
+				{{"<rating>", Translations::Get(deterrenceRating)}}), dim,
 				"(-" + Format::Number(deterrenceLevel, 1, false) + ")", dim, Truncate::MIDDLE, false);
 		}
 	}

@@ -127,7 +127,7 @@ void Edit::Draw()
 
 	font.Draw(Text(),
 		AlignedOffset(0),
-		isActive ? (isHover ? hover : active) : inactive);
+		isActive ? (isHover ? hover : active) : inactive, false);
 }
 
 
@@ -423,7 +423,7 @@ bool Edit::TextInput(const string &s)
 	// Someday, we should make the text scroll and clip if we type something too
 	// long, but for now, just ignore input if it is too big to fit.
 	auto &font = FontSet::Get(fontSize);
-	if(font.Width(newText) > textBounds.Width())
+	if(font.Width(newText, ' ', false) > textBounds.Width())
 		return true;
 
 	UpdateText(newText, newPos);
@@ -587,15 +587,15 @@ Point Edit::AlignedOffset(size_t offset)
 		ret = Point(textBounds.Left(), textBounds.Center().Y() - font.Height() / 2.0);
 		break;
 	case Edit::RIGHT:
-		ret = Point(textBounds.Right() - font.Width(s), textBounds.Center().Y() - font.Height() / 2.0);
+		ret = Point(textBounds.Right() - font.Width(s, ' ', false), textBounds.Center().Y() - font.Height() / 2.0);
 		break;
 	default: // CENTER
-		ret = textBounds.Center() - Point(font.Width(s) / 2.0, font.Height() / 2.0);
+		ret = textBounds.Center() - Point(font.Width(s, ' ', false) / 2.0, font.Height() / 2.0);
 		break;
 	}
 
 	if(offset)
-		ret.X() += font.Width(s.substr(0, offset));
+		ret.X() += font.Width(s.substr(0, offset), ' ', false);
 	return ret;
 }
 
