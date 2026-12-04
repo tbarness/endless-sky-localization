@@ -66,6 +66,7 @@ protected:
 private:
 	bool bufferIsValid = false;
 	bool textIsValid = false;
+	size_t translationRevision = 0;
 	std::shared_ptr<RenderBuffer> buffer;
 	WrappedText wrappedText;
 	std::string text;

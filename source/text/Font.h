@@ -55,16 +55,17 @@ public:
 	void UseFiles(std::vector<std::filesystem::path> preferred, std::vector<std::filesystem::path> fallback);
 
 	// Draw a text string, subject to the given layout and truncation strategy.
-	void Draw(const DisplayText &text, const Point &point, const Color &color) const;
-	void DrawAliased(const DisplayText &text, double x, double y, const Color &color) const;
+	void Draw(const DisplayText &text, const Point &point, const Color &color, bool translate = true) const;
+	void DrawAliased(const DisplayText &text, double x, double y, const Color &color, bool translate = true) const;
 	// Draw the given text string, e.g. post-formatting (or without regard to formatting).
-	void Draw(const std::string &str, const Point &point, const Color &color) const;
-	void DrawAliased(const std::string &str, double x, double y, const Color &color) const;
+	// Disable translation for fragments that have already been translated and laid out.
+	void Draw(const std::string &str, const Point &point, const Color &color, bool translate = true) const;
+	void DrawAliased(const std::string &str, double x, double y, const Color &color, bool translate = true) const;
 
 	// Determine the string's width, without considering formatting.
-	int Width(const std::string &str, char after = ' ') const;
+	int Width(const std::string &str, char after = ' ', bool translate = true) const;
 	// Get the width of the text while accounting for the desired layout and truncation strategy.
-	int FormattedWidth(const DisplayText &text, char after = ' ') const;
+	int FormattedWidth(const DisplayText &text, char after = ' ', bool translate = true) const;
 
 	int Height() const noexcept;
 
@@ -85,7 +86,7 @@ private:
 
 	int WidthRawString(const std::string &str, char after = ' ') const noexcept;
 
-	std::string TruncateText(const DisplayText &text, int &width) const;
+	std::string TruncateText(const DisplayText &text, int &width, bool translate = true) const;
 	std::string TruncateBack(const std::string &str, int &width) const;
 	std::string TruncateFront(const std::string &str, int &width) const;
 	std::string TruncateMiddle(const std::string &str, int &width) const;

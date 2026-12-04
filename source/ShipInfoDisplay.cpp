@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "ShipInfoDisplay.h"
+#include "Translations.h"
 
 #include "text/Alignment.h"
 #include "CategoryList.h"
@@ -229,14 +230,14 @@ void ShipInfoDisplay::UpdateAttributes(const Ship &ship, const PlayerInfo &playe
 	double emptyMass = attributes.Mass();
 	double currentMass = ship.Mass();
 	attributeLabels.push_back(isGeneric ? "mass with no cargo:" : "mass:");
-	attributeValues.push_back(Format::Number(isGeneric ? emptyMass : currentMass) + " tons");
+	attributeValues.push_back(Format::MassString(isGeneric ? emptyMass : currentMass));
 	attributesHeight += 20;
 	attributeLabels.push_back(isGeneric ? "cargo space:" : "cargo:");
 	if(isGeneric)
-		attributeValues.push_back(Format::Number(attributes.Get("cargo space")) + " tons");
+		attributeValues.push_back(Format::MassString(attributes.Get("cargo space")));
 	else
-		attributeValues.push_back(Format::Number(ship.Cargo().Used())
-			+ " / " + Format::Number(attributes.Get("cargo space")) + " tons");
+		attributeValues.push_back(Format::Replace(Translations::GetPlural("<amount> ton", "<amount> tons", 2), {{"<amount>",
+			Format::Number(ship.Cargo().Used()) + " / " + Format::Number(attributes.Get("cargo space"))}}));
 	attributesHeight += 20;
 	attributeLabels.push_back("required crew / bunks:");
 	attributeValues.push_back(Format::Number(ship.RequiredCrew())
@@ -451,7 +452,7 @@ void ShipInfoDisplay::UpdateOutfits(const Ship &ship, const PlayerInfo &player, 
 			outfitsHeight += 10;
 		}
 
-		outfitLabels.push_back(cit.first + ':');
+		outfitLabels.push_back(Translations::Format("<heading>:", {{"<heading>", Translations::Get(cit.first)}}));
 		outfitValues.push_back(string());
 		outfitsHeight += 20;
 

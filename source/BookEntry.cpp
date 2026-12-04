@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "BookEntry.h"
+#include "Translations.h"
 
 #include "DataNode.h"
 #include "DataWriter.h"
@@ -63,7 +64,7 @@ BookEntry BookEntry::Instantiate(const map<string, string> &subs) const
 	{
 		// Perform requested substitutions on the text of this node and return a new variant.
 		if(holds_alternative<string>(item))
-			newEntry.items.emplace_back(Format::Replace(std::get<string>(item), subs));
+			newEntry.items.emplace_back(Translations::Format(std::get<string>(item), subs));
 		else
 			newEntry.items.emplace_back(item);
 	}

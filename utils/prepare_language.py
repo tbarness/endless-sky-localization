@@ -18,6 +18,7 @@ makes Chinese, Japanese and Korean text unreadable.
 """
 import argparse
 import ast
+import collections
 import os
 import re
 import struct
@@ -141,7 +142,21 @@ def write_mo(path, entries):
     return n
 
 
+def validate_placeholders(entries):
+    """Reject missing/repeated named game tokens before replacing a usable MO."""
+    for key, value in entries.items():
+        source = key.split("\x04")[-1].split("\0")[0]
+        if not source:
+            continue
+        expected = collections.Counter(re.findall(r"<[^<>\n]+>", source))
+        for form in value.split("\0"):
+            if form and collections.Counter(re.findall(r"<[^<>\n]+>", form)) != expected:
+                raise ValueError(f"Translation changes named placeholders: {source!r}")
+
+
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input"); ap.add_argument("output")
     ap.add_argument("--name", default="", help="name shown on the menu, in the language's own script if you like")
@@ -152,12 +167,14 @@ def main():
     with open(args.input, encoding="utf-8") as f:
         lines = f.readlines()
     lines, changed = fold_po(lines, args.name, do_fold=args.ascii)
+    entries = parse_po(lines)
+    validate_placeholders(entries)
     folder = os.path.join(args.output, "LC_MESSAGES")
     os.makedirs(folder, exist_ok=True)
     po_path = os.path.join(folder, "endless-sky.po")
     with open(po_path, "w", encoding="utf-8", newline="\n") as f:
         f.writelines(lines)
-    count = write_mo(os.path.join(folder, "endless-sky.mo"), parse_po(lines))
+    count = write_mo(os.path.join(folder, "endless-sky.mo"), entries)
     print(f"{count} entries compiled to {os.path.join(folder, 'endless-sky.mo')}"
           + (f"  ({changed} lines folded to ASCII)" if args.ascii else ""))
     if args.ascii:

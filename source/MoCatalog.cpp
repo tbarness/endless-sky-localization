@@ -314,6 +314,51 @@ string_view MoCatalog::Find(string_view msgid) const
 
 
 
+string MoCatalog::Translate(string_view text) const
+{
+	if(text.empty())
+		return string();
+	const auto Lookup = [this](string_view source) -> string
+	{
+		// The empty msgid contains catalog metadata, never display text.
+		if(source.empty())
+			return string();
+		return string(Find(source));
+	};
+
+	string translated = Lookup(text);
+	if(!translated.empty())
+		return translated;
+
+	// Descriptions and conversations concatenate source lines with newlines.
+	// Keep their paragraph boundaries and indentation when looking up each line.
+	string result;
+	while(!text.empty())
+	{
+		const size_t end = text.find('\n');
+		const string_view line = text.substr(0, end);
+		translated = Lookup(line);
+		if(translated.empty())
+		{
+			const size_t start = line.find_first_not_of("\t\r ");
+			if(start != string_view::npos && start)
+			{
+				translated = Lookup(line.substr(start));
+				if(!translated.empty())
+					translated.insert(0, line.substr(0, start));
+			}
+		}
+		result += translated.empty() ? string(line) : translated;
+		if(end == string_view::npos)
+			break;
+		result += '\n';
+		text.remove_prefix(end + 1);
+	}
+	return result;
+}
+
+
+
 string_view MoCatalog::FindExact(string_view msgid) const
 {
 	size_t low = 0;

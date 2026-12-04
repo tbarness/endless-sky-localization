@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "OutfitterPanel.h"
+#include "Translations.h"
 
 #include "text/Alignment.h"
 #include "comparators/BySeriesAndIndex.h"
@@ -236,17 +237,17 @@ void OutfitterPanel::DrawItem(const string &name, const Point &point)
 
 		if(maxCount)
 		{
-			string label = "installed: " + to_string(minCount);
+			string amount = to_string(minCount);
 			Color color = bright;
 			if(maxCount > minCount)
 			{
-				label += " - " + to_string(maxCount);
+				amount += " - " + to_string(maxCount);
 				if(highlightDifferences)
 					color = highlight;
 			}
 
 			Point labelPos = point + Point(-OUTFIT_SIZE / 2 + 20, OUTFIT_SIZE / 2 - 38);
-			font.Draw(label, labelPos, color);
+			font.Draw(Translations::Format("installed: <amount>", {{"<amount>", amount}}), labelPos, color);
 		}
 	}
 

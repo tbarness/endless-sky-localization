@@ -10,6 +10,7 @@ it is simply the original text, so it needs no catalog.
 
 #include <string>
 #include <string_view>
+#include <map>
 
 
 
@@ -22,6 +23,8 @@ public:
 	static const std::string &Current();
 	// The number of languages available, including English.
 	static size_t Count();
+	// Changes whenever a catalog is selected; cached text layouts must be refreshed.
+	static size_t Revision();
 
 	// Switch to the language with this code ("en" or an empty string is English)
 	// and remember it for the next launch.
@@ -31,6 +34,9 @@ public:
 
 	// gettext("text"): the translation, or the text itself if there isn't one.
 	static std::string Get(std::string_view msgid);
+	// Translate the template before inserting values. Values are kept literal,
+	// so player names and other user input cannot become translation keys.
+	static std::string Format(const std::string &msgid, const std::map<std::string, std::string> &values);
 	// pgettext("context", "text"): for identical English words with different meanings.
 	static std::string GetContext(std::string_view context, std::string_view msgid);
 	// ngettext("one", "many", n): picks the right plural form for the active language.

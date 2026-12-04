@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "TextArea.h"
+#include "Translations.h"
 
 #include "text/FontSet.h"
 #include "GameData.h"
@@ -249,6 +250,11 @@ void TextArea::Invalidate()
 
 void TextArea::Validate(bool trailingBreak)
 {
+	if(translationRevision != Translations::Revision())
+	{
+		translationRevision = Translations::Revision();
+		Invalidate();
+	}
 	if(!textIsValid || trailingBreak != scrollHeightIncludesTrailingBreak)
 	{
 		wrappedText.Wrap(text);

@@ -28,6 +28,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "text/Font.h"
 #include "text/FontSet.h"
 #include "text/Format.h"
+#include "Translations.h"
 #include "GameData.h"
 #include "Government.h"
 #include "MapDetailPanel.h"
@@ -205,15 +206,15 @@ void ConversationPanel::Draw()
 			// Fill non-selected text box with dimmer color.
 			FillShader::Fill(unselected, fieldSize, dark);
 			// Draw the text cursor.
-			center.X() += font.FormattedWidth({choice ? lastName : firstName, layout}) - 67;
+			center.X() += font.FormattedWidth({choice ? lastName : firstName, layout}, ' ', false) - 67;
 			FillShader::Fill(center, Point(1., 16.), dim);
 		}
 
 		font.Draw("First name:", point + Point(40, 0), dim);
-		font.Draw({firstName, layout}, point + Point(120, 0), choice ? gray : bright);
+		font.Draw({firstName, layout}, point + Point(120, 0), choice ? gray : bright, false);
 
 		font.Draw("Last name:", point + Point(270, 0), dim);
-		font.Draw({lastName, layout}, point + Point(350, 0), choice ? bright : gray);
+		font.Draw({lastName, layout}, point + Point(350, 0), choice ? bright : gray, false);
 
 		// Draw the OK button, and remember its location.
 		static const string ok = "[ok]";
@@ -333,7 +334,8 @@ bool ConversationPanel::KeyDown(SDL_Keycode key, Uint16 mod, const Command &comm
 		else if((key == SDLK_RETURN || key == SDLK_KP_ENTER) && !firstName.empty() && !lastName.empty())
 		{
 			// Display the name the player entered.
-			string name = "\t\tName: " + firstName + " " + lastName + ".\n";
+			string name = Translations::Format("\t\tName: <first> <last>.\n",
+				{{"<first>", firstName}, {"<last>", lastName}});
 			text.emplace_back(name);
 
 			player.SetName(firstName, lastName);
@@ -469,7 +471,7 @@ void ConversationPanel::Goto(int index, int selectedChoice)
 		{
 			// This is an ordinary conversation node which should be displayed.
 			// Perform any necessary text replacement, and add the text to the display.
-			string altered = Format::ExpandConditions(Format::Replace(conversation.Text(node), subs), getter);
+			string altered = Format::ExpandConditions(Format::Replace(Translations::Get(conversation.Text(node)), subs), getter);
 			text.emplace_back(altered, conversation.Scene(node), text.empty());
 		}
 		else
@@ -485,7 +487,7 @@ void ConversationPanel::Goto(int index, int selectedChoice)
 	for(int i = 0; i < conversation.Choices(node); ++i)
 		if(conversation.ShouldDisplayNode(node, i))
 		{
-			string altered = Format::ExpandConditions(Format::Replace(conversation.Text(node, i), subs), getter);
+			string altered = Format::ExpandConditions(Format::Replace(Translations::Get(conversation.Text(node, i)), subs), getter);
 			choices.emplace_back(Paragraph(altered), i);
 		}
 	// This is a safeguard in case of logic errors, to ensure we don't set the player name.

@@ -26,6 +26,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "../Preferences.h"
 #include "../Screen.h"
 #include "Truncate.h"
+#include "../Translations.h"
 #include "Utf8.h"
 
 #include <algorithm>
@@ -144,17 +145,17 @@ void Font::Load(const filesystem::path &imagePath)
 
 
 
-void Font::Draw(const DisplayText &text, const Point &point, const Color &color) const
+void Font::Draw(const DisplayText &text, const Point &point, const Color &color, bool translate) const
 {
-	DrawAliased(text, round(point.X()), round(point.Y()), color);
+	DrawAliased(text, round(point.X()), round(point.Y()), color, translate);
 }
 
 
 
-void Font::DrawAliased(const DisplayText &text, double x, double y, const Color &color) const
+void Font::DrawAliased(const DisplayText &text, double x, double y, const Color &color, bool translate) const
 {
 	int width = -1;
-	const string truncText = TruncateText(text, width);
+	const string truncText = TruncateText(text, width, translate);
 	const auto &layout = text.GetLayout();
 	if(width >= 0)
 	{
@@ -163,20 +164,22 @@ void Font::DrawAliased(const DisplayText &text, double x, double y, const Color 
 		else if(layout.align == Alignment::RIGHT)
 			x += layout.width - width;
 	}
-	DrawAliased(truncText, x, y, color);
+	DrawAliased(truncText, x, y, color, false);
 }
 
 
 
-void Font::Draw(const string &str, const Point &point, const Color &color) const
+void Font::Draw(const string &str, const Point &point, const Color &color, bool translate) const
 {
-	DrawAliased(str, round(point.X()), round(point.Y()), color);
+	DrawAliased(str, round(point.X()), round(point.Y()), color, translate);
 }
 
 
 
-void Font::DrawAliased(const string &str, double x, double y, const Color &color) const
+void Font::DrawAliased(const string &source, double x, double y, const Color &color, bool translate) const
 {
+	const string translated = translate ? Translations::Get(source) : string();
+	const string &str = translate ? translated : source;
 	glUseProgram(shader->Object());
 	glBindTexture(GL_TEXTURE_2D, texture);
 	if(OpenGL::HasVaoSupport())
@@ -297,17 +300,17 @@ void Font::DrawAliased(const string &str, double x, double y, const Color &color
 
 
 
-int Font::Width(const string &str, char after) const
+int Font::Width(const string &str, char after, bool translate) const
 {
-	return WidthRawString(str, after);
+	return WidthRawString(translate ? Translations::Get(str) : str, after);
 }
 
 
 
-int Font::FormattedWidth(const DisplayText &text, char after) const
+int Font::FormattedWidth(const DisplayText &text, char after, bool translate) const
 {
 	int width = -1;
-	const string truncText = TruncateText(text, width);
+	const string truncText = TruncateText(text, width, translate);
 	return width < 0 ? WidthRawString(truncText, after) : width;
 }
 
@@ -656,11 +659,11 @@ int Font::WidthRawString(const string &str, char after) const noexcept
 
 
 // Param width will be set to the width of the return value, unless the layout width is negative.
-string Font::TruncateText(const DisplayText &text, int &width) const
+string Font::TruncateText(const DisplayText &text, int &width, bool translate) const
 {
 	width = -1;
 	const auto &layout = text.GetLayout();
-	const string &str = text.GetText();
+	const string str = translate ? Translations::Get(text.GetText()) : text.GetText();
 	if(layout.width < 0 || (layout.align == Alignment::LEFT && layout.truncate == Truncate::NONE))
 		return str;
 	width = layout.width;
