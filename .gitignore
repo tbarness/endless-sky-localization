@@ -75,3 +75,7 @@ CMakeUserPresets.json
 
 # static code analysis
 /.scannerwork
+
+# Python catalog tools and tests
+__pycache__/
+*.pyc

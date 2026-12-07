@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "Message.h"
+#include "Translations.h"
 
 #include "Command.h"
 #include "DataNode.h"
@@ -258,7 +259,7 @@ string Message::Text() const
 	for(const auto &[key, value] : subs)
 		subs[key] = Phrase::ExpandPhrases(value);
 	Format::Expand(subs);
-	return Command::ReplaceNamesWithKeys(Format::Replace(Phrase::ExpandPhrases(text), subs));
+	return Command::ReplaceNamesWithKeys(Format::Replace(Phrase::ExpandPhrases(Translations::Get(text)), subs));
 }
 
 
@@ -266,7 +267,7 @@ string Message::Text() const
 string Message::Text(const map<string, string> &subs) const
 {
 	assert(!isPhrase && "Cannot apply custom substitutions to a global phrase");
-	return Command::ReplaceNamesWithKeys(Format::Replace(Phrase::ExpandPhrases(text), subs));
+	return Command::ReplaceNamesWithKeys(Format::Replace(Phrase::ExpandPhrases(Translations::Get(text)), subs));
 }
 
 

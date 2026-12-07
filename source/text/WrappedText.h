@@ -78,9 +78,10 @@ public:
 
 
 private:
-	void SetText(const char *it, size_t length);
-	void Wrap();
-	void AdjustLine(size_t &lineBegin, int &lineWidth, bool isEnd);
+	void Refresh() const;
+	void SetText(const char *it, size_t length) const;
+	void Wrap() const;
+	void AdjustLine(size_t &lineBegin, int &lineWidth, bool isEnd) const;
 	int Space(char c) const;
 
 
@@ -113,9 +114,11 @@ private:
 	Alignment alignment = Alignment::JUSTIFIED;
 	Truncate truncate = Truncate::NONE;
 
-	std::string text;
-	std::vector<Word> words;
-	int height = 0;
+	std::string originalText;
+	mutable size_t revision = 0;
+	mutable std::string text;
+	mutable std::vector<Word> words;
+	mutable int height = 0;
 
-	int longestLineWidth = 0;
+	mutable int longestLineWidth = 0;
 };

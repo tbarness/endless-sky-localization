@@ -6,6 +6,7 @@
 #include "Logger.h"
 #include "MoCatalog.h"
 #include "text/FontSet.h"
+#include "text/Format.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -25,6 +26,7 @@ namespace {
 	// The first language is always English, which needs no catalog.
 	vector<Language> languages{{"en", "English", {}}};
 	size_t current = 0;
+	size_t revision = 0;
 	MoCatalog catalog;
 
 	filesystem::path LanguageDirectory()
@@ -62,6 +64,7 @@ namespace {
 	{
 		Load(code);
 		FontSet::UseLanguage(languages[current].code);
+		++revision;
 	}
 }
 
@@ -110,6 +113,13 @@ size_t Translations::Count()
 
 
 
+size_t Translations::Revision()
+{
+	return revision;
+}
+
+
+
 void Translations::Set(const string &code)
 {
 	Select(code);
@@ -128,12 +138,15 @@ void Translations::Next()
 string Translations::Get(string_view msgid)
 {
 	if(!msgid.empty() && current != 0)
-	{
-		const string_view translated = catalog.Find(msgid);
-		if(!translated.empty())
-			return string(translated);
-	}
+		return catalog.Translate(msgid);
 	return string(msgid);
+}
+
+
+
+string Translations::Format(const string &msgid, const map<string, string> &values)
+{
+	return ::Format::Replace(Get(msgid), values);
 }
 
 

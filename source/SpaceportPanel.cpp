@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "SpaceportPanel.h"
+#include "Translations.h"
 
 #include "text/Alignment.h"
 #include "text/FontSet.h"
@@ -74,7 +75,7 @@ void SpaceportPanel::UpdateNews()
 	map<string, string> subs;
 	GameData::GetTextReplacements().Substitutions(subs);
 	player.AddPlayerSubstitutions(subs);
-	newsMessage.Wrap(Format::Replace(news->Message(), subs));
+	newsMessage.Wrap(Translations::Format(news->Message(), subs));
 }
 
 

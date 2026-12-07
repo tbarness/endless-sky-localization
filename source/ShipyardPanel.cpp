@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "ShipyardPanel.h"
+#include "Translations.h"
 
 #include "text/Alignment.h"
 #include "comparators/BySeriesAndIndex.h"
@@ -381,18 +382,14 @@ void ShipyardPanel::DoBuyButton()
 
 	const string &quantity = selectedQuantity->Text();
 	modifier = quantity.empty() ? 1 : stoi(quantity);
-	string message;
+	string message = Translations::Format(modifier == 1
+		? "Enter a name for your brand new <model>! (Or leave it blank to use a randomly chosen name.)"
+		: "Enter a name for your brand new <model>! (Or leave it blank to use randomly chosen names.)",
+		{{"<model>", Translations::Get(modifier == 1 ? selectedShip->DisplayModelName() : selectedShip->PluralModelName())}});
 	if(licenseCost)
-		message = "Note: you will need to pay " + Format::CreditString(licenseCost)
-			+ " for the licenses required to operate this ship, in addition to its cost."
-			" If that is okay with you, go ahead and enter a name for your brand new ";
-	else
-		message = "Enter a name for your brand new ";
-
-	if(modifier == 1)
-		message += selectedShip->DisplayModelName() + "! (Or leave it blank to use a randomly chosen name.)";
-	else
-		message += selectedShip->PluralModelName() + "! (Or leave it blank to use randomly chosen names.)";
+		message = Translations::Format("Note: you will need to pay <cost> for the licenses required to operate this ship, "
+			"in addition to its cost. If that is okay with you, go ahead and enter a name below.",
+			{{"<cost>", Format::CreditString(licenseCost)}}) + "\n\n" + message;
 
 	GetUI().Push(ShipNameDialogPanel::Create(
 			DialogPanel::FunctionButton(this, "Buy", 'b', &ShipyardPanel::BuyShip),

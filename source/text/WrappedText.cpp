@@ -18,6 +18,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 #include "DisplayText.h"
 #include "Font.h"
 #include "Utf8.h"
+#include "../Translations.h"
 
 #include <cctype>
 #include <cstring>
@@ -159,7 +160,8 @@ void WrappedText::SetParagraphBreak(int height)
 // always begin at (0, 0).
 void WrappedText::Wrap(const string &str)
 {
-	SetText(str.data(), str.length());
+	originalText = str;
+	SetText(originalText.data(), originalText.length());
 
 	Wrap();
 }
@@ -168,9 +170,7 @@ void WrappedText::Wrap(const string &str)
 
 void WrappedText::Wrap(const char *str)
 {
-	SetText(str, strlen(str));
-
-	Wrap();
+	Wrap(string(str));
 }
 
 
@@ -179,6 +179,7 @@ void WrappedText::Wrap(const char *str)
 /// With trailingBreak, include a paragraph break after the text.
 int WrappedText::Height(bool trailingBreak) const
 {
+	Refresh();
 	if(!height)
 		return 0;
 	return height + trailingBreak * paragraphBreak;
@@ -189,6 +190,7 @@ int WrappedText::Height(bool trailingBreak) const
 // Return the width of the longest line of the wrapped text.
 int WrappedText::LongestLineWidth() const
 {
+	Refresh();
 	return longestLineWidth;
 }
 
@@ -197,12 +199,13 @@ int WrappedText::LongestLineWidth() const
 // Draw the text.
 void WrappedText::Draw(const Point &topLeft, const Color &color) const
 {
+	Refresh();
 	if(words.empty())
 		return;
 
 	if(truncate == Truncate::NONE)
 		for(const Word &w : words)
-			font->Draw(text.c_str() + w.Index(), w.Pos() + topLeft, color);
+			font->Draw(text.c_str() + w.Index(), w.Pos() + topLeft, color, false);
 	else
 	{
 		// Currently, we only apply truncation to a line if it contains a single word.
@@ -211,9 +214,9 @@ void WrappedText::Draw(const Point &topLeft, const Color &color) const
 		{
 			const Word &w = words[i];
 			if(h == w.y && (i != words.size() - 1 && w.y == words[i + 1].y))
-				font->Draw(text.c_str() + w.Index(), w.Pos() + topLeft, color);
+				font->Draw(text.c_str() + w.Index(), w.Pos() + topLeft, color, false);
 			else
-				font->Draw({text.c_str() + w.Index(), {wrapWidth, truncate}}, w.Pos() + topLeft, color);
+				font->Draw({text.c_str() + w.Index(), {wrapWidth, truncate}}, w.Pos() + topLeft, color, false);
 			h = w.y;
 		}
 	}
@@ -235,8 +238,20 @@ Point WrappedText::Word::Pos() const
 
 
 
-void WrappedText::SetText(const char *it, size_t length)
+void WrappedText::Refresh() const
 {
+	if(revision != Translations::Revision())
+	{
+		SetText(originalText.data(), originalText.length());
+		Wrap();
+	}
+}
+
+
+
+void WrappedText::SetText(const char *it, size_t length) const
+{
+	revision = Translations::Revision();
 	// Clear any previous word-wrapping data. It becomes invalid as soon as the
 	// underlying text buffer changes.
 	words.clear();
@@ -246,7 +261,7 @@ void WrappedText::SetText(const char *it, size_t length)
 	// word and allows a line break, but it has no width.
 	text.clear();
 	text.reserve(length);
-	const string source(it, length);
+	const string source = Translations::Get(string_view(it, length));
 	char32_t previous = 0;
 	for(size_t pos = 0; pos < source.size(); )
 	{
@@ -261,7 +276,7 @@ void WrappedText::SetText(const char *it, size_t length)
 
 
 
-void WrappedText::Wrap()
+void WrappedText::Wrap() const
 {
 	height = 0;
 	longestLineWidth = 0;
@@ -297,7 +312,7 @@ void WrappedText::Wrap()
 			traversingWord = false;
 			// Break the string at this point, and measure the word's width.
 			*it = '\0';
-			const int width = font->Width(text.c_str() + word.index);
+			const int width = font->Width(text.c_str() + word.index, ' ', false);
 			if(word.x + width > wrapWidth)
 			{
 				// If adding this word would overflow the length of the line,
@@ -341,7 +356,7 @@ void WrappedText::Wrap()
 	// Handle the final word.
 	if(traversingWord)
 	{
-		const int width = font->Width(text.c_str() + word.index);
+		const int width = font->Width(text.c_str() + word.index, ' ', false);
 		if(word.x + width > wrapWidth)
 		{
 			// If adding this word would overflow the length of the line,
@@ -372,7 +387,7 @@ void WrappedText::Wrap()
 
 
 
-void WrappedText::AdjustLine(size_t &lineBegin, int &lineWidth, bool isEnd)
+void WrappedText::AdjustLine(size_t &lineBegin, int &lineWidth, bool isEnd) const
 {
 	int wordCount = static_cast<int>(words.size() - lineBegin);
 	int extraSpace = wrapWidth - lineWidth;

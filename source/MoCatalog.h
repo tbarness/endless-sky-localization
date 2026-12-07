@@ -33,6 +33,8 @@ public:
 	// The returned view stays valid until the catalog is loaded again or destroyed.
 	std::string_view Find(std::string_view msgid) const;
 	std::string_view Find(std::string_view context, std::string_view msgid) const;
+	// Translate display text, including paragraphs joined by the data loader.
+	std::string Translate(std::string_view text) const;
 	// Look up the correct plural form of the translation for the number n.
 	std::string_view FindPlural(std::string_view singular, std::string_view plural, long long n) const;
 

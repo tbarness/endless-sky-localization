@@ -14,6 +14,7 @@ this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "MapPanel.h"
+#include "Translations.h"
 
 #include "text/Alignment.h"
 #include "Angle.h"
@@ -1164,9 +1165,10 @@ void MapPanel::DrawSelectedSystem()
 
 	string text;
 	if(!player.KnowsName(*selectedSystem))
-		text = "Selected system: unexplored system";
+		text = Translations::Get("Selected system: unexplored system");
 	else
-		text = "Selected system: " + selectedSystem->DisplayName();
+		text = Translations::Format("Selected system: <system>",
+			{{"<system>", Translations::Get(selectedSystem->DisplayName())}});
 
 	int jumps = 0;
 	const vector<const System *> &plan = player.TravelPlan();
@@ -1176,10 +1178,10 @@ void MapPanel::DrawSelectedSystem()
 	else if(distance.HasRoute(*selectedSystem))
 		jumps = distance.Days(*selectedSystem);
 
-	if(jumps == 1)
-		text += " (1 jump away)";
-	else if(jumps > 0)
-		text += " (" + to_string(jumps) + " jumps away)";
+	if(jumps > 0)
+		text = Translations::Format("<selection> (<distance>)", {{"<selection>", text},
+			{"<distance>", Format::Replace(Translations::GetPlural("<count> jump away", "<count> jumps away", jumps),
+				{{"<count>", to_string(jumps)}})}});
 
 	const Font &font = FontSet::Get(14);
 	Point pos(-175., Screen::Top() + .5 * (30. - font.Height()));

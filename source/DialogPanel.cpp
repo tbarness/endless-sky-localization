@@ -249,9 +249,9 @@ void DialogPanel::Draw()
 			inputPos.Y() - .5 * font.Height());
 		const auto inputText = DisplayText(input, {static_cast<int>(Width() - HORIZONTAL_PADDING - INPUT_HORIZONTAL_PADDING),
 				Truncate::FRONT});
-		font.Draw(inputText, stringPos, bright);
+		font.Draw(inputText, stringPos, bright, false);
 
-		Point barPos(stringPos.X() + font.FormattedWidth(inputText) + INPUT_TOP_PADDING, inputPos.Y());
+		Point barPos(stringPos.X() + font.FormattedWidth(inputText, ' ', false) + INPUT_TOP_PADDING, inputPos.Y());
 		FillShader::Fill(barPos, Point(1., INPUT_HEIGHT - INPUT_VERTICAL_PADDING), dim);
 	}
 }
